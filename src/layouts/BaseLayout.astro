@@ -88,9 +88,13 @@ const hasWriting = publishedPosts.length > 0;
                 </li>
               )
             }
-            <li>
-              <a href="/cv" aria-current={activeNav === 'cv' ? 'page' : undefined}>CV</a>
-            </li>
+            {
+              siteConfig.showCvInNav && (
+                <li>
+                  <a href="/cv" aria-current={activeNav === 'cv' ? 'page' : undefined}>CV</a>
+                </li>
+              )
+            }
           </ul>
 
           <button

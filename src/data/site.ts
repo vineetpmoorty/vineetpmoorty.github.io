@@ -8,8 +8,9 @@ export const siteConfig = {
   url: 'https://vineetp.com',
   description:
     'Vineet Punyamoorty — PhD student in Machine Learning at Purdue ECE researching multimodal learning, computer vision, and generative models.',
-  emailUser: 'vineetpmoorty',
-  emailDomain: 'gmail.com',
+  // Reversed + base64-encoded email so plain text never appears in HTML or source
+  emailToken: 'bW9jLmxpYW1nQHl0cm9vbXB0ZWVuaXY=',
+  showCvInNav: false,
   resumePath: '/pdf/Resume_Vineet_Punyamoorty.pdf',
   portraitPath: '/images/vineet_photo.jpg',
   researchAreas: [

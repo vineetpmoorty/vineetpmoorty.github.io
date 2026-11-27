@@ -54,15 +54,33 @@ function formatNewsDate(date: Date): string {
               excited by the transformative potential of AI in healthcare, targeted drug design,
               scientific discovery, and beyond.
             </p>
-            <p>
-              Explore this site to learn more about my work, or take a look at my{' '}
-              <a href="/cv" class="inline-link">CV</a>.
-            </p>
           </div>
 
           <div class="connect-bar" aria-label="Contact and links">
-            <div class="email-group" data-u={siteConfig.emailUser} data-d={siteConfig.emailDomain}>
-              <a id="email-link" class="email-link" href="#contact">
+            <button
+              id="email-reveal-btn"
+              class="connect-pill connect-pill--primary"
+              type="button"
+              data-k={siteConfig.emailToken}
+              aria-label="Reveal email address"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>Email</span>
+            </button>
+
+            <div id="email-revealed" class="email-group" hidden>
+              <a id="email-link" class="email-link" href="#">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -75,7 +93,7 @@ function formatNewsDate(date: Date): string {
                   <rect width="20" height="16" x="2" y="4" rx="2"></rect>
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
                 </svg>
-                <span id="email-text">Email</span>
+                <span id="email-text"></span>
               </a>
               <button
                 id="copy-email-btn"
@@ -115,11 +133,6 @@ function formatNewsDate(date: Date): string {
                 </a>
               ))
             }
-
-            <a href="/cv" class="connect-pill connect-pill--primary">
-              <span>CV / Resume</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
           </div>
         </div>
 
@@ -283,21 +296,31 @@ function formatNewsDate(date: Date): string {
 
   <script is:inline>
     (() => {
-      // Email obfuscation + one-click copy
-      const group = document.querySelector('.email-group');
+      // Click-to-reveal email + one-click copy
+      const revealBtn = document.getElementById('email-reveal-btn');
+      const revealedGroup = document.getElementById('email-revealed');
       const emailLink = document.getElementById('email-link');
       const emailText = document.getElementById('email-text');
       const copyBtn = document.getElementById('copy-email-btn');
 
-      if (group && emailLink && emailText) {
-        const u = group.getAttribute('data-u') || '';
-        const d = group.getAttribute('data-d') || '';
-        const addr = `${u}@${d}`;
-        emailLink.setAttribute('href', `mailto:${addr}`);
-        emailText.textContent = addr;
+      if (revealBtn && revealedGroup && emailLink && emailText) {
+        let addr = '';
+        revealBtn.addEventListener('click', () => {
+          const token = revealBtn.getAttribute('data-k') || '';
+          try {
+            addr = atob(token).split('').reverse().join('');
+          } catch {
+            return;
+          }
+          emailLink.setAttribute('href', `mailto:${addr}`);
+          emailText.textContent = addr;
+          revealBtn.hidden = true;
+          revealedGroup.hidden = false;
+        });
 
         if (copyBtn) {
           copyBtn.addEventListener('click', async () => {
+            if (!addr) return;
             try {
               await navigator.clipboard.writeText(addr);
               copyBtn.textContent = 'Copied';
