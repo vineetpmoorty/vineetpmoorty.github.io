@@ -21,11 +21,6 @@ export const siteConfig = {
   ],
   socials: [
     {
-      label: 'GitHub',
-      href: 'https://github.com/vineetpmoorty',
-      icon: 'github' as const,
-    },
-    {
       label: 'Google Scholar',
       href: 'https://scholar.google.com/citations?user=JLH9zs8AAAAJ',
       icon: 'scholar' as const,
@@ -34,6 +29,11 @@ export const siteConfig = {
       label: 'LinkedIn',
       href: 'https://www.linkedin.com/in/vineetpmoorty/',
       icon: 'linkedin' as const,
+    },
+    {
+      label: 'GitHub',
+      href: 'https://github.com/vineetpmoorty',
+      icon: 'github' as const,
     },
   ],
 } as const;
