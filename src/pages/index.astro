@@ -1,0 +1,339 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+import { publications } from '../data/publications';
+
+const newsEntries = (await getCollection('news')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const renderedNews = await Promise.all(
+  newsEntries.map(async (entry) => {
+    const { Content } = await render(entry);
+    return {
+      id: entry.id,
+      date: entry.data.date,
+      tag: entry.data.tag,
+      Content,
+    };
+  })
+);
+
+function formatNewsDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+---
+
+<BaseLayout activeNav="about">
+  <div class="container">
+    <!-- Hero / About -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-grid">
+        <div>
+          <h1 id="hero-heading" class="hero-title">{siteConfig.name}</h1>
+
+          <div class="hero-bio">
+            <p>
+              Hi, I'm Vineet. I am a PhD student in Machine Learning at{' '}
+              <a
+                href={siteConfig.affiliationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-link">{siteConfig.affiliation}</a>.
+              My research broadly focuses on <strong>multimodal learning</strong>,{' '}
+              <strong>computer vision</strong>, and <strong>generative models</strong>.
+            </p>
+            <p>
+              I've worked on contrastive learning for time-series data, adaptive planning with
+              diffusion models, and cross-modal knowledge distillation for cardiac assessment. I'm
+              excited by the transformative potential of AI in healthcare, targeted drug design,
+              scientific discovery, and beyond.
+            </p>
+            <p>
+              Explore this site to learn more about my work, or take a look at my{' '}
+              <a href="/cv" class="inline-link">CV</a>.
+            </p>
+          </div>
+
+          <div class="connect-bar" aria-label="Contact and links">
+            <div class="email-group" data-u={siteConfig.emailUser} data-d={siteConfig.emailDomain}>
+              <a id="email-link" class="email-link" href="#contact">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <span id="email-text">Email</span>
+              </a>
+              <button
+                id="copy-email-btn"
+                class="copy-email-btn"
+                type="button"
+                aria-label="Copy email address"
+                title="Copy email"
+              >
+                Copy
+              </button>
+            </div>
+
+            {
+              siteConfig.socials.map((social) => (
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="connect-pill"
+                >
+                  {social.icon === 'github' && (
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                    </svg>
+                  )}
+                  {social.icon === 'scholar' && (
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 3 1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3Zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9ZM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72Z" />
+                    </svg>
+                  )}
+                  {social.icon === 'linkedin' && (
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                    </svg>
+                  )}
+                  <span>{social.label}</span>
+                </a>
+              ))
+            }
+
+            <a href="/cv" class="connect-pill connect-pill--primary">
+              <span>CV / Resume</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="portrait-column" aria-label="Portrait">
+          <div class="portrait-frame">
+            <img
+              src={siteConfig.portraitPath}
+              alt={`Portrait of ${siteConfig.name}`}
+              class="portrait-img"
+              width="224"
+              height="224"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 01 / Updates -->
+    <section id="updates" class="section" aria-labelledby="updates-heading">
+      <div class="section-header">
+        <div class="section-heading-group">
+          <span class="section-index">01</span>
+          <h2 id="updates-heading" class="section-title">Updates</h2>
+        </div>
+      </div>
+
+      <ul class="news-list">
+        {
+          renderedNews.map(({ date, tag, Content }) => (
+            <li class="news-item">
+              <time class="news-date" datetime={date.toISOString().slice(0, 10)}>
+                {formatNewsDate(date)}
+              </time>
+              <div class="news-body">
+                <Content />
+              </div>
+              {tag && (
+                <span
+                  class={`news-tag ${tag.toLowerCase() === 'accepted' ? 'news-tag--accepted' : ''}`}
+                >
+                  {tag}
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- 02 / Publications & Preprints -->
+    <section id="publications" class="section" aria-labelledby="publications-heading">
+      <div class="section-header">
+        <div class="section-heading-group">
+          <span class="section-index">02</span>
+          <h2 id="publications-heading" class="section-title">Publications &amp; Preprints</h2>
+        </div>
+        <span class="section-note">Click any figure to enlarge</span>
+      </div>
+
+      <div class="pub-list">
+        {
+          publications.map((pub) => (
+            <article class="pub-card">
+              <button
+                type="button"
+                class="pub-figure-btn"
+                data-zoom-src={pub.image}
+                data-zoom-title={pub.title}
+                data-zoom-alt={pub.imageAlt}
+                aria-label={`Enlarge figure for ${pub.title}`}
+              >
+                <img src={pub.image} alt={pub.imageAlt} loading="lazy" decoding="async" />
+                <span class="pub-zoom-hint" aria-hidden="true">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M15 3h6v6" />
+                    <path d="M9 21H3v-6" />
+                    <path d="M21 3l-7 7" />
+                    <path d="M3 21l7-7" />
+                  </svg>
+                </span>
+              </button>
+
+              <div class="pub-content">
+                <div class="pub-meta-row">
+                  <span
+                    class={`venue-badge ${
+                      pub.status === 'published'
+                        ? 'venue-badge--published'
+                        : 'venue-badge--preprint'
+                    }`}
+                  >
+                    {pub.venueShort}
+                  </span>
+                </div>
+
+                <h3 class="pub-title">{pub.title}</h3>
+
+                <p class="pub-authors">
+                  {pub.authors.map((author, index) => (
+                    <>
+                      {author === 'V. Punyamoorty' ? (
+                        <span class="author-self">{author}</span>
+                      ) : (
+                        <span>{author}</span>
+                      )}
+                      {index < pub.authors.length - 1 && ', '}
+                    </>
+                  ))}
+                </p>
+
+                {pub.status === 'published' && <p class="pub-venue-full">{pub.venue}</p>}
+
+                {pub.links.length > 0 && (
+                  <div class="pub-links">
+                    {pub.links.map((link) => (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="pub-link"
+                      >
+                        <span>{link.label}</span>
+                        <span aria-hidden="true">&nearr;</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- Accessible Figure Zoom Dialog -->
+  <dialog id="figure-dialog" class="figure-dialog" aria-label="Enlarged publication figure">
+    <div class="figure-dialog-inner">
+      <div class="figure-dialog-plate">
+        <img id="figure-dialog-img" src="" alt="" />
+      </div>
+      <div class="figure-dialog-footer">
+        <p id="figure-dialog-caption" class="figure-dialog-caption"></p>
+        <button id="figure-dialog-close" class="figure-dialog-close" type="button">
+          Close
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script is:inline>
+    (() => {
+      // Email obfuscation + one-click copy
+      const group = document.querySelector('.email-group');
+      const emailLink = document.getElementById('email-link');
+      const emailText = document.getElementById('email-text');
+      const copyBtn = document.getElementById('copy-email-btn');
+
+      if (group && emailLink && emailText) {
+        const u = group.getAttribute('data-u') || '';
+        const d = group.getAttribute('data-d') || '';
+        const addr = `${u}@${d}`;
+        emailLink.setAttribute('href', `mailto:${addr}`);
+        emailText.textContent = addr;
+
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(addr);
+              copyBtn.textContent = 'Copied';
+              copyBtn.classList.add('is-copied');
+              window.setTimeout(() => {
+                copyBtn.textContent = 'Copy';
+                copyBtn.classList.remove('is-copied');
+              }, 1800);
+            } catch {
+              window.location.href = `mailto:${addr}`;
+            }
+          });
+        }
+      }
+
+      // Publication figure lightbox
+      const dialog = document.getElementById('figure-dialog');
+      const dialogImg = document.getElementById('figure-dialog-img');
+      const dialogCaption = document.getElementById('figure-dialog-caption');
+      const dialogClose = document.getElementById('figure-dialog-close');
+
+      if (dialog && dialogImg && dialogCaption) {
+        document.querySelectorAll('[data-zoom-src]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            dialogImg.setAttribute('src', btn.getAttribute('data-zoom-src') || '');
+            dialogImg.setAttribute('alt', btn.getAttribute('data-zoom-alt') || '');
+            dialogCaption.textContent = btn.getAttribute('data-zoom-title') || '';
+            dialog.showModal();
+          });
+        });
+
+        dialogClose?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,186 @@
+---
+import { getCollection } from 'astro:content';
+import { siteConfig } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'about' | 'cv' | 'writing';
+}
+
+const {
+  title = siteConfig.name,
+  description = siteConfig.description,
+  activeNav,
+} = Astro.props;
+
+const pageTitle = title === siteConfig.name ? title : `${title} — ${siteConfig.name}`;
+const canonicalUrl = new URL(Astro.url.pathname, siteConfig.url).toString();
+
+const publishedPosts = (await getCollection('writing')).filter((post) => !post.data.draft);
+const hasWriting = publishedPosts.length > 0;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.name} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${siteConfig.url}${siteConfig.portraitPath}`} />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Typography: Newsreader + Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash before paint -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <header class="site-header" data-reveal-brand={activeNav === 'about' ? 'scroll' : 'always'}>
+      <div class="container header-inner">
+        <a href="/" class="site-brand" aria-label={`${siteConfig.name} — Home`}>
+          <span class="brand-mark" aria-hidden="true">{siteConfig.monogram}</span>
+          <span class="brand-name">{siteConfig.name}</span>
+        </a>
+
+        <nav class="nav-group" aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li>
+              <a href="/" aria-current={activeNav === 'about' ? 'page' : undefined}>About</a>
+            </li>
+            <li>
+              <a href="/#publications">Publications</a>
+            </li>
+            {
+              hasWriting && (
+                <li>
+                  <a href="/writing" aria-current={activeNav === 'writing' ? 'page' : undefined}>
+                    Writing
+                  </a>
+                </li>
+              )
+            }
+            <li>
+              <a href="/cv" aria-current={activeNav === 'cv' ? 'page' : undefined}>CV</a>
+            </li>
+          </ul>
+
+          <button
+            id="theme-toggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle light / dark theme"
+          >
+            <svg
+              class="icon-moon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <svg
+              class="icon-sun"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>&copy; {new Date().getFullYear()} {siteConfig.name}</span>
+        <div class="footer-right">
+          <span>{siteConfig.domain}</span>
+          <a href="#top" aria-label="Back to top">&uarr; Top</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+          toggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('theme', next);
+            } catch {}
+          });
+        }
+
+        const header = document.querySelector('.site-header[data-reveal-brand="scroll"]');
+        const heroHeading = document.getElementById('hero-heading');
+        if (header && heroHeading && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            ([entry]) => {
+              header.classList.toggle('brand-visible', !entry.isIntersecting);
+            },
+            { rootMargin: '-66px 0px 0px 0px', threshold: 0 }
+          );
+          observer.observe(heroHeading);
+        }
+      })();
+    </script>
+  </body>
+</html>

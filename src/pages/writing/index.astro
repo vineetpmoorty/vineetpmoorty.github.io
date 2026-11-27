@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('writing'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+---
+
+<BaseLayout title="Writing" description="Research notes and essays by Vineet Punyamoorty" activeNav="writing">
+  <div class="container">
+    <section class="page-header">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>Notes &amp; Essays</span>
+        </div>
+        <h1 class="page-title">Writing</h1>
+        <p class="page-subtitle">Notes on machine learning, generative models, and research.</p>
+      </div>
+    </section>
+
+    {
+      posts.length === 0 ? (
+        <p class="page-subtitle" style="padding-bottom: 64px;">
+          Notes and articles coming soon.
+        </p>
+      ) : (
+        <ul class="article-list">
+          {posts.map((post) => (
+            <li class="article-list-item">
+              <a href={`/writing/${post.id}`} class="article-list-link">
+                <time class="news-date" datetime={post.data.date.toISOString().slice(0, 10)}>
+                  {formatDate(post.data.date)}
+                </time>
+                <div>
+                  <h2 class="article-list-title">{post.data.title}</h2>
+                  <p class="article-list-desc">{post.data.description}</p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</BaseLayout>

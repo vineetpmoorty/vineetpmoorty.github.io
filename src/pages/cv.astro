@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+---
+
+<BaseLayout
+  title="CV"
+  description={`CV of ${siteConfig.name}`}
+  activeNav="cv"
+>
+  <div class="container">
+    <section class="page-header" aria-labelledby="cv-heading">
+      <div>
+        <h1 id="cv-heading" class="page-title">CV</h1>
+        <p class="page-subtitle">{siteConfig.name}</p>
+      </div>
+
+      <div class="page-actions">
+        <a
+          href={siteConfig.resumePath}
+          download="Resume_Vineet_Punyamoorty.pdf"
+          class="connect-pill connect-pill--primary"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" x2="12" y1="15" y2="3"></line>
+          </svg>
+          <span>Download PDF</span>
+        </a>
+        <a
+          href={siteConfig.resumePath}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="connect-pill"
+        >
+          <span>Open in New Tab</span>
+          <span aria-hidden="true">&nearr;</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="pdf-frame-wrap">
+      <iframe
+        src={`${siteConfig.resumePath}#navpanes=0&view=FitH`}
+        title={`${siteConfig.name} Resume PDF`}
+        class="pdf-embed"
+      >
+      </iframe>
+      <div class="pdf-mobile-note">
+        Viewing on mobile?{' '}
+        <a href={siteConfig.resumePath} target="_blank" rel="noopener noreferrer" class="inline-link">
+          Open the full PDF directly
+        </a>
+        .
+      </div>
+    </div>
+  </div>
+</BaseLayout>
